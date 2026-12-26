@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NRT Crew Shuttle｜成田組員接駁車時刻查詢</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+            },
+            mystays: {
+              DEFAULT: '#1D4ED8',
+              light: '#EFF6FF',
+              border: '#BFDBFE',
+            },
+            hilton: {
+              DEFAULT: '#B48A3E',
+              accent: '#C5A059',
+              light: '#FDF8EE',
+              border: '#EEDB9F',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F1F5F9;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Hide scrollbar for horizontal preset chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Custom toggle switch */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #1D4ED8;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #1D4ED8;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-slate-900">
+
+  <!-- Top Aviation-Style Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shrink-0 shadow-inner border border-blue-400/30">
+          <!-- Plane / Shuttle Icon -->
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">NRT Crew Shuttle</h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 leading-tight truncate">成田組員接駁車時刻查詢</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Live JST Clock -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5 text-right">
+          <div class="text-[10px] font-semibold tracking-wider text-amber-400 uppercase leading-none">JST 日本時間</div>
+          <div id="jstClock" class="text-sm sm:text-base font-bold tabular-nums leading-tight mt-0.5">--:--:--</div>
+        </div>
+        <!-- Info / Bus Stops Button -->
+        <button id="openModalBtn" type="button" aria-label="站牌與乘車提醒"
+          class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-slate-700 text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-4 pt-4 pb-12 space-y-4">
+
+    <!-- Quick Crew Presets (Horizontal Scrollable Chips) -->
+    <section aria-label="常用組員路線">
+      <div class="flex items-center justify-between mb-1.5 px-0.5">
+        <span class="text-xs font-semibold text-slate-500 tracking-wide">常用組員路線</span>
+      </div>
+      <div id="presetChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- Route Selector Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 space-y-3.5">
+      <!-- Origin & Destination Selectors with Swap -->
+      <div class="relative grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2.5 items-center">
+        <!-- Origin -->
+        <div>
+          <label for="originSelect" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 pl-1">出發地 Origin</label>
+          <div class="relative">
+            <select id="originSelect"
+              class="w-full appearance-none bg-slate-50 hover:bg-slate-100/80 border border-slate-200 text-slate-900 font-semibold text-sm sm:text-base rounded-xl pl-3.5 pr-9 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition cursor-pointer">
+              <option value="mystays">MYSTAYS 成田精品酒店</option>
+              <option value="hilton">成田希爾頓酒店</option>
+              <option value="airport">成田機場 Narita Airport</option>
+              <option value="jr">JR 成田站（東口 4號）</option>
+              <option value="aeon">AEON Mall 成田（G入口）</option>
+            </select>
+            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Swap Button -->
+        <div class="flex justify-center sm:pt-5 -my-1 sm:my-0 z-10">
+          <button id="swapBtn" type="button" title="互換出發地與目的地"
+            class="w-10 h-10 rounded-full bg-slate-900 hover:bg-slate-800 active:scale-90 text-white shadow-md flex items-center justify-center transition">
+            <svg class="w-4 h-4 sm:rotate-0 rotate-90 transition-transform" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Destination -->
+        <div>
+          <label for="destSelect" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 pl-1">目的地 Destination</label>
+          <div class="relative">
+            <select id="destSelect"
+              class="w-full appearance-none bg-slate-50 hover:bg-slate-100/80 border border-slate-200 text-slate-900 font-semibold text-sm sm:text-base rounded-xl pl-3.5 pr-9 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition cursor-pointer">
+              <option value="mystays">MYSTAYS 成田精品酒店</option>
+              <option value="hilton">成田希爾頓酒店</option>
+              <option value="airport" selected>成田機場 Narita Airport</option>
+              <option value="jr">JR 成田站（東口 4號）</option>
+              <option value="aeon">AEON Mall 成田（G入口）</option>
+            </select>
+            <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Terminal Sub-selector (visible when Airport is selected) -->
+      <div id="terminalRow" class="hidden pt-1 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <span class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+            選擇機場航廈
+          </span>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+            <button type="button" data-terminal="T2" class="terminal-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">第2航廈 T2</button>
+            <button type="button" data-terminal="T1" class="terminal-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">第1航廈 T1</button>
+            <button type="button" data-terminal="T3" class="terminal-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">第3航廈 T3</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Neighbor Hotel Toggle (visible when MYSTAYS or Hilton is selected, not both) -->
+      <div id="neighborRow" class="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
+            <span>同時顯示隔壁飯店班次</span>
+            <span class="text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80">步行 3 分鐘</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5">合併顯示 MYSTAYS 與希爾頓班次（機場與 JR 站牌完全共用）</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+          <input id="neighborToggle" type="checkbox" class="sr-only peer" checked />
+          <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-400/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+        </label>
+      </div>
+
+      <!-- Time Filter Bar -->
+      <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1 w-full sm:w-auto">
+          <button type="button" data-timemode="now" class="timemode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition">現在起 (JST)</button>
+          <button type="button" data-timemode="custom" class="timemode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition">自訂時間</button>
+          <button type="button" data-timemode="all" class="timemode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition">全日班次</button>
+        </div>
+
+        <!-- Custom Time Picker -->
+        <div id="customTimeWrapper" class="hidden flex items-center gap-2 w-full sm:w-auto justify-end">
+          <label for="customTimeInput" class="text-xs font-semibold text-slate-500">查詢此時間後：</label>
+          <input id="customTimeInput" type="time" value="14:30"
+            class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm font-bold tabular-nums text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Header / Summary -->
+    <div id="resultsHeader" class="flex items-center justify-between px-1">
+      <div id="resultsTitle" class="text-sm font-bold text-slate-700"></div>
+      <div id="resultsCount" class="text-xs font-semibold text-slate-500"></div>
+    </div>
+
+    <!-- Results Container -->
+    <section id="resultsContainer" class="space-y-2.5" aria-live="polite">
+      <!-- Cards injected by JS -->
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-[11px] text-slate-500">
+    <p>資料來源：HOTEL MYSTAYS PREMIER Narita 與 Hilton Tokyo Narita Airport 官方時刻表</p>
+    <p class="mt-0.5">實際發車時間可能因交通狀況調整，假日期間請留意飯店櫃檯 AEON 繞行公告。</p>
+  </footer>
+
+  <!-- Bus Stop & Crew Tips Modal -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col animate-fade-in">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold">站牌位置與組員乘車提醒</h2>
+          <p class="text-xs text-slate-300 mt-0.5">MYSTAYS 與希爾頓共用主要接駁站牌</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-slate-700">
+        <!-- Stops Grid -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">各站乘車位置</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-bold text-slate-900">成田機場 第1航廈 (T1)</div>
+              <div class="text-xs text-blue-700 font-semibold mt-0.5">1樓 16號站牌</div>
+              <div class="text-[11px] text-slate-500 mt-1">MYSTAYS 與希爾頓完全共用</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-bold text-slate-900">成田機場 第2航廈 (T2)</div>
+              <div class="text-xs text-blue-700 font-semibold mt-0.5">1樓 26號站牌</div>
+              <div class="text-[11px] text-slate-500 mt-1">MYSTAYS 與希爾頓完全共用</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-bold text-slate-900">JR 成田站</div>
+              <div class="text-xs text-blue-700 font-semibold mt-0.5">東口 4號站牌</div>
+              <div class="text-[11px] text-slate-500 mt-1">兩家飯店共用（步行1分至京成成田站）</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-bold text-slate-900">AEON Mall 成田</div>
+              <div class="text-xs text-blue-700 font-semibold mt-0.5">専門店街 G 入口</div>
+              <div class="text-[11px] text-slate-500 mt-1">星巴克外側巴士停靠區</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">組員實戰提醒</h3>
+          <ul class="space-y-2 text-xs leading-relaxed text-slate-600 list-disc pl-4">
+            <li><strong class="text-slate-800">隔壁飯店互通：</strong>MYSTAYS 與希爾頓相距僅約 220 公尺（步行 3 分鐘）。若遇希爾頓班次客滿，司機可能優先讓希爾頓住客上車。</li>
+            <li><strong class="text-slate-800">T3 返程注意：</strong>飯店接駁車僅於清晨 04:30–05:50 停靠 T3 送機；從 T3 返回飯店需步行或搭機場接駁車至 T2 1樓 26號站牌候車。</li>
+            <li><strong class="text-slate-800">MYSTAYS 機場聯營車：</strong>12:00 後機場發車為與 Art Hotel Narita 聯營班次；請留意 15:00（T1）/ 15:10（T2）無班次，15點時段僅有 15:30 / 15:40。</li>
+            <li><strong class="text-slate-800">交通與滿車：</strong>班次時間可能因路況延誤，滿車時請改搭下一班；連假期間請留意櫃檯是否公告暫不停靠 AEON Mall。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Exact Timetable Database -->
+  <script>
+    /*************************************************************************
+     * 1. EXACT TIMETABLE DATABASE (100% Verified against Official Schedules)
+     *************************************************************************/
+    const DB = {
+      // 1. MYSTAYS Hotel <-> Narita Airport
+      mystaysAirport: {
+        toAirport: [
+          { time: "04:30", stops: ["T3", "T2"], tag: "* 經T3→T2（不停T1）", est: "T3約15分 / T2約20分" },
+          { time: "05:00", stops: ["T3", "T2"], tag: "* 經T3→T2（不停T1）", est: "T3約15分 / T2約20分" },
+          { time: "05:30", stops: ["T3", "T2"], tag: "* 經T3→T2（不停T1）", est: "T3約15分 / T2約20分" },
+          ...["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:30","11:30"].map(t => ({
+            time: t, stops: ["T2", "T1"], tag: "▲ 直達T2→T1（不停T3）", est: "T2約15分 / T1約20分"
+          })),
+          ...["12:30","13:30","14:30","15:30","17:00","19:00","20:00","21:30"].map(t => ({
+            time: t, stops: ["T2", "T1"], tag: "□ 經Art Hotel(10分)→T2(20分)→T1(25分)", est: "T2約20分 / T1約25分"
+          }))
+        ],
+        fromT1: [
+          ...["07:00","07:30","08:00","08:30","09:00","09:30","10:00","11:00"].map(t => ({
+            time: t, joint: false, tag: "MYSTAYS 專車（經T2）", est: "約20分抵達飯店"
+          })),
+          ...["12:00","13:00","14:00","14:30","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:20"].map(t => ({
+            time: t, joint: true, tag: "與 Art Hotel 聯營（經T2）", est: "約20分抵達飯店"
+          }))
+        ],
+        fromT2: [
+          ...["07:10","07:40","08:10","08:40","09:10","09:40","10:10","11:10"].map(t => ({
+            time: t, joint: false, tag: "MYSTAYS 專車（直達飯店）", est: "約15分直達飯店"
+          })),
+          ...["12:10","13:10","14:10","14:40","15:40","16:10","16:40","17:10","17:40","18:10","18:40","19:10","19:40","20:10","20:40","21:10","21:40","22:10","22:40","23:10","23:30"].map(t => ({
+            time: t, joint: true, tag: "與 Art Hotel 聯營（先停MYSTAYS）", est: "約15分抵達飯店"
+          }))
+        ]
+      },
+
+      // 2. MYSTAYS Hotel <-> JR Narita Station & AEON Mall Narita
+      mystaysTown: [
+        { hotel: "07:25", jr: "07:40", aeon: null },
+        { hotel: "08:25", jr: "08:40", aeon: null },
+        { hotel: "09:25", jr: "09:40", aeon: null },
+        { hotel: "10:25", jr: "10:40", aeon: null },
+        { hotel: "11:15", jr: "11:30", aeon: "11:45" },
+        { hotel: "13:00", jr: "13:15", aeon: "13:30" },
+        { hotel: "14:30", jr: "14:45", aeon: "15:00" },
+        { hotel: "15:30", jr: "15:45", aeon: null },
+        { hotel: "16:15", jr: "16:30", aeon: "16:45" },
+        { hotel: "17:15", jr: "17:30", aeon: "17:45" },
+        { hotel: "18:15", jr: "18:35", aeon: "18:50" },
+        { hotel: "19:20", jr: "19:35", aeon: null },
+        { hotel: "20:15", jr: "20:30", aeon: "20:45" },
+        { hotel: "21:30", jr: "21:45", aeon: null },
+        { hotel: "22:30", jr: "22:45", aeon: null },
+        { hotel: "23:05", jr: "23:20", aeon: null }
+      ],
+
+      // 3. Hilton Tokyo Narita Airport <-> Narita Airport
+      hiltonAirport: {
+        toAirport: [
+          ...["05:20","05:50"].map(t => ({
+            time: t, stops: ["T3", "T2", "T1"], tag: "5時台 經T3→T2→T1", est: "約15~25分抵達航廈"
+          })),
+          ...["06:20","06:50","07:20","07:50","08:20","08:50","09:20","10:20","11:20","12:20","13:20","14:20","15:20","16:20","16:50","17:20","17:50","18:20","18:50","19:20","20:20","21:20","22:20","23:20"].map(t => ({
+            time: t, stops: ["T2", "T1"], tag: "T2→T1（不停T3）", est: "約15~20分抵達航廈"
+          }))
+        ],
+        fromT1: ["06:45","07:15","07:45","08:15","08:45","09:15","09:45","10:45","11:45","12:45","13:45","14:45","15:45","16:45","17:15","17:45","18:15","18:45","19:15","19:45","20:45","21:45","22:45","23:45"].map(t => ({
+          time: t, tag: "經T2 返回希爾頓", est: "約20分抵達希爾頓"
+        })),
+        fromT2: ["06:55","07:25","07:55","08:25","08:55","09:25","09:55","10:55","11:55","12:55","13:55","14:55","15:55","16:55","17:25","17:55","18:25","18:55","19:25","19:55","20:55","21:55","22:55","23:55"].map(t => ({
+          time: t, tag: "直達希爾頓酒店", est: "約15分抵達希爾頓"
+        }))
+      },
+
+      // 4. Hilton Hotel <-> JR Narita Station & AEON Mall Narita
+      hiltonTown: [
+        { hotel: "06:10", jr: "06:35", aeon: null, mode: "standard" },
+        { hotel: "07:10", jr: "07:35", aeon: null, mode: "standard" },
+        { hotel: "08:10", jr: "08:35", aeon: null, mode: "standard" },
+        { hotel: "09:10", jr: "09:35", aeon: null, mode: "standard" },
+        { hotel: "10:10", jr: "10:35", aeon: "10:55", mode: "circle" },
+        { hotel: "10:30", jr: "10:55", aeon: "11:15", mode: "circle" },
+        { hotel: "11:30", jr: "11:55", aeon: null, mode: "standard" },
+        { hotel: "12:00", jr: "12:25", aeon: "12:45", mode: "circle" },
+        { hotel: "13:00", jr: "13:25", aeon: null, mode: "standard" },
+        { hotel: "13:30", jr: "13:55", aeon: null, mode: "standard" },
+        { hotel: "14:00", jr: "14:25", aeon: "14:45", mode: "circle" },
+        { hotel: "15:00", jr: "15:25", aeon: null, mode: "standard" },
+        { hotel: "16:00", jr: "16:25", aeon: null, mode: "standard" },
+        { hotel: "17:00", jr: "17:20", aeon: "17:40", mode: "direct" },
+        { hotel: "17:10", jr: "17:35", aeon: "17:55", mode: "circle" },
+        { hotel: "18:15", jr: "18:40", aeon: null, mode: "standard" },
+        { hotel: "19:00", jr: "19:25", aeon: "19:45", mode: "circle" },
+        { hotel: "19:45", jr: "20:05", aeon: "20:25", mode: "direct" },
+        { hotel: "20:15", jr: "20:40", aeon: "21:00", mode: "circle" },
+        { hotel: "21:00", jr: "21:25", aeon: "21:45", mode: "circle" },
+        { hotel: "21:30", jr: "21:55", aeon: "22:15", mode: "circle" },
+        { hotel: "22:20", jr: "22:45", aeon: null, mode: "standard" },
+        { hotel: "22:55", jr: "23:25", aeon: null, mode: "standard" }
+      ]
+    };
+
+    /*************************************************************************
+     * 2. APPLICATION STATE & PRESETS
+     *************************************************************************/
+    const state = {
+      origin: "mystays",
+      dest: "airport",
+      terminal: "T2",
+      includeNeighbor: true,
+      timeMode: "now", // 'now' | 'custom' | 'all'
+      customTime: "14:30"
+    };
+
+    const PRESETS = [
+      { label: "MYSTAYS → 機場 T2", origin: "mystays", dest: "airport", terminal: "T2" },
+      { label: "機場 T2 → MYSTAYS", origin: "airport", dest: "mystays", terminal: "T2" },
+      { label: "MYSTAYS → AEON", origin: "mystays", dest: "aeon" },
+      { label: "AEON → MYSTAYS", origin: "aeon", dest: "mystays" },
+      { label: "JR成田站 → MYSTAYS", origin: "jr", dest: "mystays" },
+      { label: "MYSTAYS → JR成田站", origin: "mystays", dest: "jr" }
+    ];
+
+    const LOC_NAMES = {
+      mystays: "MYSTAYS 酒店",
+      hilton: "希爾頓酒店",
+      airport: "成田機場",
+      jr: "JR 成田站",
+      aeon: "AEON Mall"
+    };
+
+    /*************************************************************************
+     * 3. TIME HELPERS (JST / UTC+9)
+     *************************************************************************/
+    function getJSTNow() {
+      const now = new Date();
+      // Convert local time to UTC, then add 9 hours for JST
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      return new Date(utcMs + 9 * 3600000);
+    }
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function formatClock(date) {
+      const h = String(date.getHours()).padStart(2, "0");
+      const m = String(date.getMinutes()).padStart(2, "0");
+      const s = String(date.getSeconds()).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function formatCountdown(diffMinutes) {
+      if (diffMinutes <= 0) return "即將發車";
+      if (diffMinutes < 60) return `${diffMinutes} 分鐘後發車`;
+      const h = Math.floor(diffMinutes / 60);
+      const m = diffMinutes % 60;
+      return m === 0 ? `${h} 小時後發車` : `${h} 小時 ${m} 分後發車`;
+    }
+
+    /*************************************************************************
+     * 4. ROUTE QUERY ENGINE
+     *************************************************************************/
+    function getTripsForOperator(operator, origin, dest, terminal, isNeighbor) {
+      const trips = [];
+      const opLabel = operator === "mystays" ? "MYSTAYS" : "Hilton";
+      const neighborNote = isNeighbor
+        ? (origin === "mystays" || origin === "hilton"
+            ? `隔壁${operator === "hilton" ? "希爾頓" : "MYSTAYS"}出發・步行3分`
+            : `抵達${operator === "hilton" ? "希爾頓" : "MYSTAYS"}・步行3分回飯店`)
+        : null;
+
+      // Case A: Hotel -> Airport
+      if ((origin === "mystays" || origin === "hilton") && dest === "airport") {
+        const list = operator === "mystays" ? DB.mystaysAirport.toAirport : DB.hiltonAirport.toAirport;
+        list.forEach(item => {
+          if (item.stops.includes(terminal)) {
+            trips.push({
+              dep: item.time,
+              operator,
+              opLabel,
+              stop: operator === "mystays" ? "MYSTAYS 飯店正門" : "希爾頓 飯店正門",
+              tag: item.tag,
+              est: item.est,
+              neighborNote
+            });
+          }
+        });
+      }
+
+      // Case B: Airport -> Hotel
+      else if (origin === "airport" && (dest === "mystays" || dest === "hilton")) {
+        if (terminal === "T3") return []; // Handled by special edge-case notice
+        const list = operator === "mystays"
+          ? (terminal === "T1" ? DB.mystaysAirport.fromT1 : DB.mystaysAirport.fromT2)
+          : (terminal === "T1" ? DB.hiltonAirport.fromT1 : DB.hiltonAirport.fromT2);
+        const stopName = terminal === "T1" ? "T1 1F 16號站牌" : "T2 1F 26號站牌";
+
+        list.forEach(item => {
+          trips.push({
+            dep: item.time,
+            operator,
+            opLabel,
+            stop: stopName,
+            tag: item.tag,
+            est: item.est,
+            neighborNote
+          });
+        });
+      }
+
+      // Case C: Hotel -> JR Narita Station
+      else if ((origin === "mystays" || origin === "hilton") && dest === "jr") {
+        if (operator === "mystays") {
+          DB.mystaysTown.forEach(row => {
+            trips.push({
+              dep: row.hotel,
+              arr: row.jr,
+              operator,
+              opLabel,
+              stop: "MYSTAYS 飯店正門",
+              tag: row.aeon ? "* 經 JR成田站 → AEON Mall" : "直達 JR成田站（不停 AEON）",
+              est: `約 ${row.jr} 抵 JR成田站`,
+              neighborNote
+            });
+          });
+        } else {
+          DB.hiltonTown.forEach(row => {
+            const tagMap = {
+              direct: "※ 直達班次（不停 Gateway / Garden）",
+              circle: "○ 經 Gateway・Garden・AEON",
+              standard: "經 Gateway・Garden（不停 AEON）"
+            };
+            trips.push({
+              dep: row.hotel,
+              arr: row.jr,
+              operator,
+              opLabel,
+              stop: "希爾頓 飯店正門",
+              tag: tagMap[row.mode],
+              est: `約 ${row.jr} 抵 JR成田站`,
+              neighborNote
+            });
+          });
+        }
+      }
+
+      // Case D: Hotel -> AEON Mall Narita
+      else if ((origin === "mystays" || origin === "hilton") && dest === "aeon") {
+        if (operator === "mystays") {
+          DB.mystaysTown.filter(r => r.aeon).forEach(row => {
+            trips.push({
+              dep: row.hotel,
+              arr: row.aeon,
+              operator,
+              opLabel,
+              stop: "MYSTAYS 飯店正門",
+              tag: "* 經 JR成田站 → AEON Mall",
+              est: `經 JR(${row.jr})，約 ${row.aeon} 抵 AEON`,
+              neighborNote
+            });
+          });
+        } else {
+          DB.hiltonTown.filter(r => r.aeon).forEach(row => {
+            const tag = row.mode === "direct"
+              ? "※ 直達班次（不停 Gateway / Garden）"
+              : "○ 經 Gateway・Garden・AEON";
+            trips.push({
+              dep: row.hotel,
+              arr: row.aeon,
+              operator,
+              opLabel,
+              stop: "希爾頓 飯店正門",
+              tag,
+              est: `經 JR(${row.jr})，約 ${row.aeon} 抵 AEON`,
+              neighborNote
+            });
+          });
+        }
+      }
+
+      // Case E: JR Narita Station -> Hotel
+      else if (origin === "jr" && (dest === "mystays" || dest === "hilton")) {
+        if (operator === "mystays") {
+          DB.mystaysTown.forEach(row => {
+            trips.push({
+              dep: row.jr,
+              operator,
+              opLabel,
+              stop: "JR東口 4號站牌",
+              tag: row.aeon ? `* 經 AEON(${row.aeon}) → 飯店` : "直達飯店（不停 AEON）",
+              est: row.aeon ? "約15~20分返抵飯店" : "約15分直達飯店",
+              neighborNote
+            });
+          });
+        } else {
+          DB.hiltonTown.forEach(row => {
+            const tagMap = {
+              direct: `※ 直達經 AEON(${row.aeon})（不停 Gateway / Garden）`,
+              circle: `○ 經 AEON(${row.aeon})・Garden・Gateway`,
+              standard: "經 Garden・Gateway（不停 AEON）"
+            };
+            trips.push({
+              dep: row.jr,
+              operator,
+              opLabel,
+              stop: "JR東口 4號站牌",
+              tag: tagMap[row.mode],
+              est: row.mode === "direct" ? "約25分返抵希爾頓" : "約20~30分返抵希爾頓",
+              neighborNote
+            });
+          });
+        }
+      }
+
+      // Case F: AEON Mall Narita -> Hotel
+      else if (origin === "aeon" && (dest === "mystays" || dest === "hilton")) {
+        if (operator === "mystays") {
+          DB.mystaysTown.filter(r => r.aeon).forEach(row => {
+            trips.push({
+              dep: row.aeon,
+              operator,
+              opLabel,
+              stop: "AEON 専門店G入口",
+              tag: "直達 MYSTAYS 飯店",
+              est: "約5分直達飯店",
+              neighborNote
+            });
+          });
+        } else {
+          DB.hiltonTown.filter(r => r.aeon).forEach(row => {
+            const tag = row.mode === "direct"
+              ? "※ 直達希爾頓（不停 Gateway / Garden）"
+              : "○ 經 Garden・Gateway → 希爾頓";
+            trips.push({
+              dep: row.aeon,
+              operator,
+              opLabel,
+              stop: "AEON 専門店G入口",
+              tag,
+              est: row.mode === "direct" ? "約5~10分直達希爾頓" : "約15分返抵希爾頓",
+              neighborNote
+            });
+          });
+        }
+      }
+
+      // Case G: JR Narita Station -> AEON Mall Narita
+      else if (origin === "jr" && dest === "aeon") {
+        if (operator === "mystays") {
+          DB.mystaysTown.filter(r => r.aeon).forEach(row => {
+            trips.push({
+              dep: row.jr,
+              arr: row.aeon,
+              operator,
+              opLabel,
+              stop: "JR東口 4號站牌",
+              tag: "* 續行前往 AEON Mall",
+              est: `約 ${row.aeon} 抵 AEON（約10分）`,
+              neighborNote: null
+            });
+          });
+        } else {
+          DB.hiltonTown.filter(r => r.aeon).forEach(row => {
+            const tag = row.mode === "direct"
+              ? "※ 直達 AEON（不停 Gateway / Garden）"
+              : "○ 續行前往 AEON Mall";
+            trips.push({
+              dep: row.jr,
+              arr: row.aeon,
+              operator,
+              opLabel,
+              stop: "JR東口 4號站牌",
+              tag,
+              est: `約 ${row.aeon} 抵 AEON（約20分）`,
+              neighborNote: null
+            });
+          });
+        }
+      }
+
+      return trips;
+    }
+
+    function querySchedule() {
+      const { origin, dest, terminal, includeNeighbor } = state;
+
+      // Edge Case 1: Same Origin & Destination
+      if (origin === dest) {
+        return {
+          notice: {
+            type: "info",
+            title: "出發地與目的地相同",
+            body: "請選擇不同的出發地與目的地，或點擊上方「常用組員路線」快速查詢。"
+          },
+          trips: []
+        };
+      }
+
+      // Edge Case 2: MYSTAYS <-> Hilton
+      if ((origin === "mystays" && dest === "hilton") || (origin === "hilton" && dest === "mystays")) {
+        return {
+          notice: {
+            type: "walk",
+            title: "步行 3 分鐘即可抵達",
+            body: "MYSTAYS 成田精品酒店與成田希爾頓酒店相距僅約 220 公尺，步行僅需 3 分鐘，無須搭乘接駁車。"
+          },
+          trips: []
+        };
+      }
+
+      // Edge Case 3: Airport <-> JR or AEON
+      if ((origin === "airport" && (dest === "jr" || dest === "aeon")) ||
+          ((origin === "jr" || origin === "aeon") && dest === "airport")) {
+        return {
+          notice: {
+            type: "warn",
+            title: "飯店接駁車無直達此區間",
+            body: "MYSTAYS 與希爾頓接駁車皆以飯店為中心發車，沒有往返「成田機場 ↔ JR 成田站 / AEON」的直達班次。建議直接搭乘 JR 總武線快速／京成本線往返機場與成田站（約 10 分鐘），或先搭回飯店轉乘。"
+          },
+          trips: []
+        };
+      }
+
+      // Edge Case 4: AEON -> JR Narita Station
+      if (origin === "aeon" && dest === "jr") {
+        return {
+          notice: {
+            type: "warn",
+            title: "單向循環路線（不回頭停 JR 站）",
+            body: "兩家飯店接駁車皆採單向循環（飯店 → JR 成田站 → AEON Mall → 返回飯店），從 AEON 發車後會直接返回飯店，不再繞回 JR 成田站。建議改搭成田路線公車或計程車前往 JR 成田站。"
+          },
+          trips: []
+        };
+      }
+
+      // Edge Case 5: Airport T3 -> Hotel
+      if (origin === "airport" && terminal === "T3" && (dest === "mystays" || dest === "hilton")) {
+        return {
+          notice: {
+            type: "warn",
+            title: "第3航廈 (T3) 無飯店接駁車返程",
+            body: "飯店接駁車僅於清晨 04:30–05:50 停靠 T3 送機。若要從 T3 返回飯店，請步行或搭乘機場免費接駁巴士前往「第2航廈 (T2) 1樓 26號站牌」候車。"
+          },
+          trips: []
+        };
+      }
+
+      // Normal Queries
+      let trips = [];
+
+      if (origin === "jr" && dest === "aeon") {
+        // Show both MYSTAYS and Hilton trips from JR -> AEON
+        trips = [
+          ...getTripsForOperator("mystays", origin, dest, terminal, false),
+          ...getTripsForOperator("hilton", origin, dest, terminal, false)
+        ];
+      } else {
+        const primaryHotel = (origin === "mystays" || dest === "mystays") ? "mystays" : "hilton";
+        const neighborHotel = primaryHotel === "mystays" ? "hilton" : "mystays";
+
+        trips = getTripsForOperator(primaryHotel, origin, dest, terminal, false);
+        if (includeNeighbor) {
+          trips = trips.concat(getTripsForOperator(neighborHotel, origin, dest, terminal, true));
+        }
+      }
+
+      // Sort chronologically
+      trips.sort((a, b) => timeToMinutes(a.dep) - timeToMinutes(b.dep));
+
+      return { notice: null, trips };
+    }
+
+    /*************************************************************************
+     * 5. RENDERING
+     *************************************************************************/
+    const els = {
+      jstClock: document.getElementById("jstClock"),
+      presetChips: document.getElementById("presetChips"),
+      originSelect: document.getElementById("originSelect"),
+      destSelect: document.getElementById("destSelect"),
+      swapBtn: document.getElementById("swapBtn"),
+      terminalRow: document.getElementById("terminalRow"),
+      neighborRow: document.getElementById("neighborRow"),
+      neighborToggle: document.getElementById("neighborToggle"),
+      customTimeWrapper: document.getElementById("customTimeWrapper"),
+      customTimeInput: document.getElementById("customTimeInput"),
+      resultsTitle: document.getElementById("resultsTitle"),
+      resultsCount: document.getElementById("resultsCount"),
+      resultsContainer: document.getElementById("resultsContainer"),
+      infoModal: document.getElementById("infoModal"),
+      openModalBtn: document.getElementById("openModalBtn"),
+      closeModalBtn: document.getElementById("closeModalBtn")
+    };
+
+    function renderPresets() {
+      els.presetChips.innerHTML = PRESETS.map((p, idx) => {
+        const isActive = state.origin === p.origin && state.dest === p.dest && (!p.terminal || state.terminal === p.terminal);
+        return `
+          <button type="button" data-preset="${idx}"
+            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+              isActive
+                ? "bg-slate-900 text-white border-slate-900 shadow-xs"
+                : "bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+            }">
+            ${p.label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function updateControlsUI() {
+      els.originSelect.value = state.origin;
+      els.destSelect.value = state.dest;
+
+      // Show/hide Terminal selector
+      const involvesAirport = state.origin === "airport" || state.dest === "airport";
+      els.terminalRow.classList.toggle("hidden", !involvesAirport);
+
+      document.querySelectorAll(".terminal-btn").forEach(btn => {
+        const active = btn.dataset.terminal === state.terminal;
+        btn.className = `terminal-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+          active ? "bg-white text-blue-700 shadow-xs" : "text-slate-600 hover:text-slate-900"
+        }`;
+      });
+
+      // Show/hide Neighbor toggle
+      const hasMystays = state.origin === "mystays" || state.dest === "mystays";
+      const hasHilton = state.origin === "hilton" || state.dest === "hilton";
+      const showNeighbor = (hasMystays || hasHilton) && !(hasMystays && hasHilton);
+      els.neighborRow.classList.toggle("hidden", !showNeighbor);
+      els.neighborToggle.checked = state.includeNeighbor;
+
+      // Time mode buttons
+      document.querySelectorAll(".timemode-btn").forEach(btn => {
+        const active = btn.dataset.timemode === state.timeMode;
+        btn.className = `timemode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+          active ? "bg-white text-slate-900 shadow-xs" : "text-slate-500 hover:text-slate-800"
+        }`;
+      });
+      els.customTimeWrapper.classList.toggle("hidden", state.timeMode !== "custom");
+    }
+
+    function renderResults() {
+      const { notice, trips } = querySchedule();
+      const jstNow = getJSTNow();
+      const nowMins = jstNow.getHours() * 60 + jstNow.getMinutes();
+
+      // Build title
+      const oName = state.origin === "airport" ? `成田機場 ${state.terminal}` : LOC_NAMES[state.origin];
+      const dName = state.dest === "airport" ? `成田機場 ${state.terminal}` : LOC_NAMES[state.dest];
+      els.resultsTitle.textContent = `${oName} → ${dName}`;
+
+      // If edge-case notice exists
+      if (notice) {
+        els.resultsCount.textContent = "";
+        const styleMap = {
+          walk: "bg-emerald-50 border-emerald-200 text-emerald-900",
+          warn: "bg-amber-50 border-amber-200 text-amber-900",
+          info: "bg-blue-50 border-blue-200 text-blue-900"
+        };
+        els.resultsContainer.innerHTML = `
+          <div class="rounded-2xl border p-5 ${styleMap[notice.type]} animate-fade-in">
+            <h3 class="font-bold text-base mb-1.5">${notice.title}</h3>
+            <p class="text-sm leading-relaxed opacity-90">${notice.body}</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Filter by timeMode
+      let filtered = trips;
+      let refMins = nowMins;
+
+      if (state.timeMode === "now") {
+        filtered = trips.filter(t => timeToMinutes(t.dep) >= nowMins);
+      } else if (state.timeMode === "custom") {
+        refMins = timeToMinutes(state.customTime || "00:00");
+        filtered = trips.filter(t => timeToMinutes(t.dep) >= refMins);
+      }
+
+      // Empty state (e.g., after last bus of the day)
+      if (filtered.length === 0) {
+        els.resultsCount.textContent = "0 班車";
+        els.resultsContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3 animate-fade-in">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-800">此時段已無班次</h3>
+              <p class="text-xs text-slate-500 mt-1">今日該時段後已無符合條件的接駁車，可切換查看全日時刻表。</p>
+            </div>
+            <button type="button" id="showAllFallbackBtn"
+              class="inline-flex items-center px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+              查看全日班次（共 ${trips.length} 班）
+            </button>
+          </div>
+        `;
+        const fallbackBtn = document.getElementById("showAllFallbackBtn");
+        if (fallbackBtn) {
+          fallbackBtn.addEventListener("click", () => {
+            state.timeMode = "all";
+            renderAll();
+          });
+        }
+        return;
+      }
+
+      els.resultsCount.textContent = `共 ${filtered.length} 班車`;
+
+      // Render bus cards
+      els.resultsContainer.innerHTML = filtered.map((trip, index) => {
+        const isNext = state.timeMode === "now" && index === 0;
+        const diffMins = timeToMinutes(trip.dep) - nowMins;
+        const isMystays = trip.operator === "mystays";
+
+        const opBadgeClass = isMystays
+          ? "bg-blue-700 text-white"
+          : "bg-[#B48A3E] text-white";
+
+        const cardBorderClass = isNext
+          ? (isMystays ? "border-blue-500 ring-2 ring-blue-500/15" : "border-[#C5A059] ring-2 ring-amber-500/15")
+          : "border-slate-200/80";
+
+        return `
+          <article class="bg-white rounded-2xl border ${cardBorderClass} p-4 shadow-xs hover:shadow-md transition animate-fade-in">
+            <div class="flex items-start justify-between gap-3">
+              <!-- Left: Time & Arrival -->
+              <div class="flex items-baseline gap-2.5">
+                <span class="text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight text-slate-900">${trip.dep}</span>
+                ${trip.arr ? `<span class="text-xs font-semibold text-slate-400 tabular-nums">→ ${trip.arr}</span>` : ""}
+              </div>
+
+              <!-- Right: Operator & Next Countdown -->
+              <div class="flex flex-wrap items-center justify-end gap-1.5">
+                ${isNext ? `
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    ${formatCountdown(diffMins)}
+                  </span>
+                ` : ""}
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold tracking-wide ${opBadgeClass}">
+                  ${trip.opLabel}
+                </span>
+              </div>
+            </div>
+
+            <!-- Middle: Stop & Route Tags -->
+            <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                ${trip.stop}
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/80 text-slate-600 font-medium">
+                ${trip.tag}
+              </span>
+            </div>
+
+            <!-- Bottom: Estimated duration & Neighbor Badge -->
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-500">${trip.est}</span>
+              ${trip.neighborNote ? `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80 font-semibold">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                  ${trip.neighborNote}
+                </span>
+              ` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderPresets();
+      updateControlsUI();
+      renderResults();
+    }
+
+    /*************************************************************************
+     * 6. EVENT LISTENERS & LIVE CLOCK
+     *************************************************************************/
+    els.originSelect.addEventListener("change", e => {
+      state.origin = e.target.value;
+      renderAll();
+    });
+
+    els.destSelect.addEventListener("change", e => {
+      state.dest = e.target.value;
+      renderAll();
+    });
+
+    els.swapBtn.addEventListener("click", () => {
+      const temp = state.origin;
+      state.origin = state.dest;
+      state.dest = temp;
+      renderAll();
+    });
+
+    document.querySelectorAll(".terminal-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.terminal = btn.dataset.terminal;
+        renderAll();
+      });
+    });
+
+    els.neighborToggle.addEventListener("change", e => {
+      state.includeNeighbor = e.target.checked;
+      renderResults();
+    });
+
+    document.querySelectorAll(".timemode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.timeMode = btn.dataset.timemode;
+        renderAll();
+      });
+    });
+
+    els.customTimeInput.addEventListener("input", e => {
+      state.customTime = e.target.value;
+      if (state.timeMode === "custom") renderResults();
+    });
+
+    els.presetChips.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-preset]");
+      if (!btn) return;
+      const preset = PRESETS[Number(btn.dataset.preset)];
+      state.origin = preset.origin;
+      state.dest = preset.dest;
+      if (preset.terminal) state.terminal = preset.terminal;
+      renderAll();
+    });
+
+    // Modal controls
+    function openModal() {
+      els.infoModal.classList.remove("hidden");
+      els.infoModal.classList.add("flex");
+    }
+    function closeModal() {
+      els.infoModal.classList.add("hidden");
+      els.infoModal.classList.remove("flex");
+    }
+    els.openModalBtn.addEventListener("click", openModal);
+    els.closeModalBtn.addEventListener("click", closeModal);
+    els.infoModal.addEventListener("click", e => {
+      if (e.target === els.infoModal) closeModal();
+    });
+
+    // Live JST Clock & Auto-refresh countdown every minute
+    let lastMinute = -1;
+    function tickClock() {
+      const jst = getJSTNow();
+      els.jstClock.textContent = formatClock(jst);
+      const currentMinute = jst.getMinutes();
+      if (currentMinute !== lastMinute) {
+        lastMinute = currentMinute;
+        if (state.timeMode === "now") {
+          renderResults();
+        }
+      }
+    }
+
+    // Initialize
+    tickClock();
+    setInterval(tickClock, 1000);
+    renderAll();
+  </script>
+</body>
+</html>
