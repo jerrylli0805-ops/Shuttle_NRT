@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NRT Hotel Shuttle｜成田飯店接駁車時刻查詢</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#0F2942',
+              dark: '#0A1C2E',
+              light: '#1B3B5A',
+            },
+            champagne: {
+              DEFAULT: '#C89B54',
+              dark: '#A67C37',
+              light: '#FBF6EC',
+              border: '#EAD7B0',
+            },
+            sobu: {
+              DEFAULT: '#0066CC',
+              light: '#EBF4FF',
+              border: '#BFDDFC',
+            },
+            surface: '#F6F8FA',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #EDF1F5;
+      color: #0F2942;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center antialiased selection:bg-blue-200 selection:text-navy">
+
+  <!-- App Shell (Mobile-First max-width: 520px) -->
+  <div class="w-full max-w-[520px] min-h-screen bg-[#F6F8FA] shadow-xl flex flex-col relative">
+
+    <!-- Top Aviation-Style Header -->
+    <header class="bg-[#0F2942] text-white sticky top-0 z-30 shadow-md">
+      <div class="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1D4E89] to-[#0A1C2E] flex items-center justify-center shrink-0 border border-white/15 shadow-inner">
+            <svg class="w-5 h-5 text-[#C89B54]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-extrabold tracking-tight leading-tight truncate">NRT Hotel Shuttle</h1>
+            <p class="text-[11px] text-slate-300 leading-tight truncate mt-0.5">成田飯店接駁車 &amp; JR 總武線快速夜間聯運查詢</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Live JST Clock -->
+          <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-1 text-right">
+            <div class="text-[9px] font-bold tracking-wider text-[#E8C589] uppercase leading-none">JST 日本時間</div>
+            <div id="jstClock" class="text-sm font-extrabold tabular-nums leading-tight mt-0.5">--:--:--</div>
+          </div>
+          <!-- Info Modal Button -->
+          <button id="openModalBtn" type="button" aria-label="站牌與注意事項"
+            class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/15 text-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two Main Tabs -->
+      <nav class="px-4 pb-2.5 flex gap-2" aria-label="主分頁切換">
+        <button type="button" data-maintab="shuttle"
+          class="maintab-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+          </svg>
+          飯店接駁車
+        </button>
+        <button type="button" data-maintab="sobu"
+          class="maintab-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          JR 總武線快速（夜間）
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Body -->
+    <main class="flex-1 px-3.5 pt-3.5 pb-10 space-y-3.5">
+
+      <!-- Global Time Control Card (Shared across both tabs) -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+            <button type="button" data-timemode="now" class="timemode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">現在起 (JST)</button>
+            <button type="button" data-timemode="custom" class="timemode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">自訂時間</button>
+          </div>
+          <!-- Show All Toggle -->
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="showAllToggle" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-[#0F2942] focus:ring-[#0F2942]" />
+            <span class="text-xs font-semibold text-slate-600">顯示全部班次</span>
+          </label>
+        </div>
+
+        <!-- Custom Time Picker + Quick Time Buttons -->
+        <div id="customTimePanel" class="hidden pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-500">基準時間</span>
+            <input id="customTimeInput" type="time" value="20:00"
+              class="bg-[#F6F8FA] border border-slate-200 rounded-lg px-2.5 py-1 text-sm font-extrabold tabular-nums text-[#0F2942] focus:outline-none focus:ring-2 focus:ring-[#0066CC]/30 focus:border-[#0066CC]" />
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-qtime="14:30" class="qtime-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold tabular-nums text-slate-700 transition">14:30</button>
+            <button type="button" data-qtime="20:00" class="qtime-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold tabular-nums text-slate-700 transition">20:00</button>
+            <button type="button" data-qtime="21:00" class="qtime-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold tabular-nums text-slate-700 transition">21:00</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- TAB 1: HOTEL SHUTTLE                                            -->
+      <!-- =============================================================== -->
+      <div id="tabShuttle" class="space-y-3.5">
+
+        <!-- Quick Presets -->
+        <section aria-label="常用路線快捷鍵">
+          <div id="presetChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- Route Selector Card -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3.5 space-y-3">
+          <div class="space-y-2 relative">
+            <!-- Origin -->
+            <div>
+              <label for="originSelect" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 pl-1">出發地 Origin</label>
+              <div class="relative">
+                <select id="originSelect"
+                  class="w-full appearance-none bg-[#F6F8FA] hover:bg-slate-100 border border-slate-200 text-[#0F2942] font-bold text-sm rounded-xl pl-3.5 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942] transition cursor-pointer">
+                  <option value="mystays">MYSTAYS 酒店（HOTEL MYSTAYS PREMIER）</option>
+                  <option value="hilton">希爾頓酒店（Hilton Tokyo Narita）</option>
+                  <option value="airport">成田機場（Narita Airport）</option>
+                  <option value="jr">JR 成田站（東口 4 號站牌）</option>
+                  <option value="aeon">AEON Mall 成田（專門店 G 入口）</option>
+                  <option value="tokyo">東京車站（JR 總武線快速夜間聯運）</option>
+                </select>
+                <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Swap Button (Floating right-center) -->
+            <div class="flex justify-center -my-1.5 relative z-10">
+              <button id="swapBtn" type="button" title="互換出發地與目的地"
+                class="w-8 h-8 rounded-full bg-[#0F2942] hover:bg-[#1B3B5A] active:scale-90 text-white shadow-md flex items-center justify-center transition border-2 border-white">
+                <svg class="w-4 h-4 rotate-90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Destination -->
+            <div>
+              <label for="destSelect" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 pl-1">目的地 Destination</label>
+              <div class="relative">
+                <select id="destSelect"
+                  class="w-full appearance-none bg-[#F6F8FA] hover:bg-slate-100 border border-slate-200 text-[#0F2942] font-bold text-sm rounded-xl pl-3.5 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0F2942]/20 focus:border-[#0F2942] transition cursor-pointer">
+                  <option value="mystays">MYSTAYS 酒店（HOTEL MYSTAYS PREMIER）</option>
+                  <option value="hilton">希爾頓酒店（Hilton Tokyo Narita）</option>
+                  <option value="airport" selected>成田機場（Narita Airport）</option>
+                  <option value="jr">JR 成田站（東口 4 號站牌）</option>
+                  <option value="aeon">AEON Mall 成田（專門店 G 入口）</option>
+                  <option value="tokyo">東京車站（JR 總武線快速夜間聯運）</option>
+                </select>
+                <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Terminal Selector -->
+          <div id="terminalRow" class="hidden pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600">選擇航廈</span>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+              <button type="button" data-terminal="T2" class="terminal-btn px-3 py-1 rounded-lg text-xs font-bold transition">T2 (26號)</button>
+              <button type="button" data-terminal="T1" class="terminal-btn px-3 py-1 rounded-lg text-xs font-bold transition">T1 (16號)</button>
+              <button type="button" data-terminal="T3" class="terminal-btn px-3 py-1 rounded-lg text-xs font-bold transition">T3</button>
+            </div>
+          </div>
+
+          <!-- Neighbor Hotel Merge Toggle -->
+          <div id="neighborRow" class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#0F2942] flex items-center gap-1.5">
+                <span>合併顯示隔壁飯店</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FBF6EC] text-[#A67C37] border border-[#EAD7B0]">步行 3 分鐘</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">MYSTAYS 與希爾頓相距 220m，共用 T1 16號 / T2 26號 / JR 東口 4號</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="neighborToggle" type="checkbox" class="sr-only peer" checked />
+              <div class="w-10 h-6 bg-slate-200 rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0F2942]"></div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Shuttle Results Header -->
+        <div class="flex items-center justify-between px-1">
+          <h2 id="shuttleResultsTitle" class="text-xs font-extrabold text-[#0F2942] tracking-wide"></h2>
+          <span id="shuttleResultsCount" class="text-xs font-semibold text-slate-500"></span>
+        </div>
+
+        <!-- Shuttle Results List -->
+        <section id="shuttleResultsContainer" class="space-y-2.5" aria-live="polite"></section>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- TAB 2: JR SOBU LINE RAPID (NIGHT TRANSFER)                      -->
+      <!-- =============================================================== -->
+      <div id="tabSobu" class="hidden space-y-3.5">
+
+        <!-- Direction Toggle -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-2 flex gap-1.5">
+          <button type="button" data-sobudir="return"
+            class="sobudir-btn flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-center">
+            東京車站 → 成田 / 飯店（夜間返程）
+          </button>
+          <button type="button" data-sobudir="outbound"
+            class="sobudir-btn flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-center">
+            成田 / 飯店 → 東京（進市區參考）
+          </button>
+        </div>
+
+        <!-- SUBVIEW A: Tokyo -> Narita / Hotel (Night Return) -->
+        <div id="sobuReturnView" class="space-y-3">
+          <!-- Last-Bus / Express Reference Banner -->
+          <div class="bg-[#EBF4FF] border border-[#BFDDFC] rounded-2xl p-3 text-xs text-[#0F2942] space-y-1">
+            <div class="font-extrabold text-[#0066CC] flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              東京發車末班參考死線（錯過即改搭下方 JR 總武線快速）
+            </div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-700 tabular-nums">
+              <span>• TYO-NRT 巴士 <strong class="text-rose-600">19:30</strong></span>
+              <span>• JR N'EX <strong class="text-rose-600">20:03</strong></span>
+              <span>• Skyliner(日暮里) <strong class="text-rose-600">20:25</strong></span>
+            </div>
+          </div>
+
+          <!-- Destination Hotel Selector & Neighbor Backup -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-600">目的地飯店</span>
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
+                <button type="button" data-sobuhotel="mystays" class="sobuhotel-btn px-3 py-1 rounded-lg text-xs font-bold transition">MYSTAYS 酒店</button>
+                <button type="button" data-sobuhotel="hilton" class="sobuhotel-btn px-3 py-1 rounded-lg text-xs font-bold transition">希爾頓酒店</button>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-600">合併隔壁飯店接駁車備援（步行 3 分）</span>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="sobuNeighborToggle" type="checkbox" class="sr-only peer" checked />
+                <div class="w-10 h-6 bg-slate-200 rounded-full peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0066CC]"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Sobu Return Header -->
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-extrabold text-[#0066CC]">JR 總武線快速（平日 18:00–22:07・下り）</h2>
+            <span id="sobuResultsCount" class="text-xs font-semibold text-slate-500"></span>
+          </div>
+
+          <!-- Sobu Return Cards -->
+          <section id="sobuResultsContainer" class="space-y-3" aria-live="polite"></section>
+        </div>
+
+        <!-- SUBVIEW B: Narita / Hotel -> Tokyo (Outbound Reference) -->
+        <div id="sobuOutboundView" class="hidden space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-3.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-[#0066CC] text-white text-[11px] font-bold">進市區指南</span>
+              <h2 class="text-sm font-extrabold text-[#0F2942]">從飯店出發前往東京車站</h2>
+            </div>
+
+            <!-- Route 1: Via Airport -->
+            <div class="p-3 rounded-xl bg-[#F6F8FA] border border-slate-200/80 space-y-1.5">
+              <div class="text-xs font-extrabold text-[#0F2942] flex items-center justify-between">
+                <span>方案 1：接駁車至機場 T2 → 巴士 / N'EX（最省心）</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">推薦</span>
+              </div>
+              <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4 leading-relaxed">
+                <li><strong>MYSTAYS 14:30 機場車</strong>（□ 符號）：先繞 Art Hotel（10 分），共約 <strong>20 分鐘</strong>抵達 T2 3F。</li>
+                <li><strong>TYO-NRT 機場巴士</strong>：單程 ¥1,500、免預約、約 <strong>65 分鐘</strong>直達東京車站，下午約 10–15 分一班。</li>
+                <li><strong>JR 成田特快 N'EX</strong>：約 <strong>55 分鐘</strong>直達東京車站（適合高速公路塞車時改搭）。</li>
+              </ul>
+            </div>
+
+            <!-- Route 2: Via JR Narita -->
+            <div class="p-3 rounded-xl bg-[#F6F8FA] border border-slate-200/80 space-y-1.5">
+              <div class="text-xs font-extrabold text-[#0F2942]">方案 2：接駁車至 JR 成田站 → JR 總武線快速</div>
+              <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4 leading-relaxed">
+                <li>由 JR 成田站直達東京車站約 <strong>75–80 分鐘</strong>，平均約 <strong>每小時 1 班</strong>直達車（其餘需於千葉站轉車）。</li>
+                <li>也可步行 1 分鐘至隔壁京成成田站搭京成本線進市區。</li>
+              </ul>
+            </div>
+
+            <!-- Honest Notice -->
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+              <strong>時刻提醒：</strong>進市區方向（上り）JR 總武線快速實際發車分鐘請依當日 JR 東日本／Google Maps 即時班表為準，本頁不顯示未驗證之北上發車分鐘。
+            </div>
+
+            <!-- External Helper Links -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <a href="https://www.jreast-timetable.jp/" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0066CC] hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs">
+                <span>JR 東日本時刻表</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+              <a href="https://www.google.com/maps/dir/Narita+Station/Tokyo+Station/" target="_blank" rel="noopener noreferrer"
+                class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#0F2942] hover:bg-[#1B3B5A] text-white text-xs font-bold transition shadow-xs">
+                <span>Google Maps 查班次</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-3.5 px-4 text-center text-[11px] text-slate-500 mt-auto">
+      <p class="font-semibold text-slate-600">HOTEL MYSTAYS PREMIER Narita &amp; Hilton Tokyo Narita Airport</p>
+      <p class="mt-0.5">離線時刻資料庫（含 JR 東日本 2027/1 平日夜間總武線快速）</p>
+    </footer>
+  </div>
+
+  <!-- Bus Stop & Crew Tips Modal -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#0F2942]/65 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[500px] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col animate-fade-in">
+      <div class="bg-[#0F2942] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold">站牌位置與注意事項</h2>
+          <p class="text-xs text-slate-300 mt-0.5">成田飯店接駁車 &amp; 東京車站轉乘指引</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-slate-700">
+        <!-- Stops Grid -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">各站接駁車乘車位置</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-3 rounded-xl bg-[#F6F8FA] border border-slate-200/80">
+              <div class="font-bold text-[#0F2942] text-xs">成田機場 T1</div>
+              <div class="text-xs text-[#0066CC] font-extrabold mt-0.5">1樓 16 號站牌</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">MYSTAYS / 希爾頓共用</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#F6F8FA] border border-slate-200/80">
+              <div class="font-bold text-[#0F2942] text-xs">成田機場 T2</div>
+              <div class="text-xs text-[#0066CC] font-extrabold mt-0.5">1樓 26 號站牌</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">MYSTAYS / 希爾頓共用</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#F6F8FA] border border-slate-200/80">
+              <div class="font-bold text-[#0F2942] text-xs">JR 成田站</div>
+              <div class="text-xs text-[#0066CC] font-extrabold mt-0.5">東口 4 號站牌</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">兩家飯店共用站牌</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#F6F8FA] border border-slate-200/80">
+              <div class="font-bold text-[#0F2942] text-xs">AEON Mall 成田</div>
+              <div class="text-xs text-[#0066CC] font-extrabold mt-0.5">專門店 G 入口</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">僅回飯店（不回 JR 站）</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tokyo Station Sobu Line Tip -->
+        <div class="p-3.5 rounded-xl bg-[#EBF4FF] border border-[#BFDDFC] space-y-1">
+          <div class="text-xs font-extrabold text-[#0066CC]">東京車站 JR 總武線快速月台提醒</div>
+          <p class="text-xs text-slate-700 leading-relaxed">
+            JR 總武線快速（成田空港行）位於東京車站<strong>地下 5 樓（總武地下月台）</strong>，從八重洲口或丸之內口進站步行至月台需預留 <strong>10～15 分鐘</strong>，建議提早 20 分鐘結束晚餐出發進站。
+          </p>
+        </div>
+
+        <!-- Practical Notes -->
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">乘車注意事項</h3>
+          <ul class="space-y-1.5 text-xs leading-relaxed text-slate-600 list-disc pl-4">
+            <li><strong>隔壁飯店互通：</strong>MYSTAYS 與希爾頓相距約 220 公尺（步行 3 分鐘）。若遇滿車，希爾頓可能優先讓住客上車。</li>
+            <li><strong>T3 返程無接駁車：</strong>僅清晨 04:30–05:50 停靠 T3 送機；返程請至 T2 1F 26 號站牌候車。</li>
+            <li><strong>MYSTAYS 機場聯營車：</strong>12:00 起與 Art Hotel 成田聯營，先停 MYSTAYS 再往 Art Hotel；15 點檔僅有 15:30(T1) / 15:40(T2)。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    /*************************************************************************
+     * 1. 100% VERIFIED OFFLINE TIMETABLE DATABASE
+     *************************************************************************/
+    const DB = {
+      // 1. MYSTAYS Hotel <-> Narita Airport
+      mystaysAirport: {
+        toAirport: [
+          ...["04:30","05:00","05:30"].map(t => ({
+            time: t, stops: ["T3", "T2"], tag: "* 經 T3 1F → T2 3F（不停 T1）", est: "T3約15分 / T2約20分"
+          })),
+          ...["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:30","11:30"].map(t => ({
+            time: t, stops: ["T2", "T1"], tag: "▲ 直達 T2 3F → T1 4F（不停 T3）", est: "T2約15分 / T1約20分"
+          })),
+          ...["12:30","13:30","14:30","15:30","17:00","19:00","20:00","21:30"].map(t => ({
+            time: t, stops: ["T2", "T1"], tag: "□ 經 Art Hotel(10分) → T2(20分) → T1(25分)", est: "T2約20分 / T1約25分"
+          }))
+        ],
+        fromT1: [
+          ...["07:00","07:30","08:00","08:30","09:00","09:30","10:00","11:00"].map(t => ({
+            time: t, joint: false, dur: 20, tag: "MYSTAYS 專車（經 T2）", est: "約 20 分抵達飯店"
+          })),
+          ...["12:00","13:00","14:00","14:30","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30","23:00","23:20"].map(t => ({
+            time: t, joint: true, dur: 20, tag: "與 Art Hotel 聯營（先到 MYSTAYS）", est: "約 20 分抵達飯店"
+          }))
+        ],
+        fromT2: [
+          ...["07:10","07:40","08:10","08:40","09:10","09:40","10:10","11:10"].map(t => ({
+            time: t, joint: false, dur: 15, tag: "MYSTAYS 專車（直達飯店）", est: "約 15 分直達飯店"
+          })),
+          ...["12:10","13:10","14:10","14:40","15:40","16:10","16:40","17:10","17:40","18:10","18:40","19:10","19:40","20:10","20:40","21:10","21:40","22:10","22:40","23:10","23:30"].map(t => ({
+            time: t, joint: true, dur: 15, tag: "與 Art Hotel 聯營（先到 MYSTAYS）", est: "約 15 分抵達飯店"
+          }))
+        ]
+      },
+
+      // 2. MYSTAYS Hotel <-> JR Narita Station & AEON Mall Narita
+      mystaysTown: [
+        { hotel: "07:25", jr: "07:40", aeon: null },
+        { hotel: "08:25", jr: "08:40", aeon: null },
+        { hotel: "09:25", jr: "09:40", aeon: null },
+        { hotel: "10:25", jr: "10:40", aeon: null },
+        { hotel: "11:15", jr: "11:30", aeon: "11:45" },
+        { hotel: "13:00", jr: "13:15", aeon: "13:30" },
+        { hotel: "14:30", jr: "14:45", aeon: "15:00" },
+        { hotel: "15:30", jr: "15:45", aeon: null },
+        { hotel: "16:15", jr: "16:30", aeon: "16:45" },
+        { hotel: "17:15", jr: "17:30", aeon: "17:45" },
+        { hotel: "18:15", jr: "18:35", aeon: "18:50" },
+        { hotel: "19:20", jr: "19:35", aeon: null },
+        { hotel: "20:15", jr: "20:30", aeon: "20:45" },
+        { hotel: "21:30", jr: "21:45", aeon: null },
+        { hotel: "22:30", jr: "22:45", aeon: null },
+        { hotel: "23:05", jr: "23:20", aeon: null }
+      ],
+
+      // 3. Hilton Tokyo Narita Airport <-> Narita Airport (2025/4/1~)
+      hiltonAirport: {
+        toAirport: [
+          ...["05:20","05:50"].map(t => ({
+            time: t, stops: ["T3", "T2", "T1"], tag: "5點檔 經 T3 → T2 → T1", est: "約 15~25 分抵達航廈"
+          })),
+          ...["06:20","06:50","07:20","07:50","08:20","08:50","09:20","10:20","11:20","12:20","13:20","14:20","15:20","16:20","16:50","17:20","17:50","18:20","18:50","19:20","20:20","21:20","22:20","23:20"].map(t => ({
+            time: t, stops: ["T2", "T1"], tag: "往 T2 → T1（不停 T3）", est: "約 15~20 分抵達航廈"
+          }))
+        ],
+        fromT1: ["06:45","07:15","07:45","08:15","08:45","09:15","09:45","10:45","11:45","12:45","13:45","14:45","15:45","16:45","17:15","17:45","18:15","18:45","19:15","19:45","20:45","21:45","22:45","23:45"].map(t => ({
+          time: t, dur: 20, tag: "經 T2 返回希爾頓", est: "約 20 分抵達希爾頓"
+        })),
+        fromT2: ["06:55","07:25","07:55","08:25","08:55","09:25","09:55","10:55","11:55","12:55","13:55","14:55","15:55","16:55","17:25","17:55","18:25","18:55","19:25","19:55","20:55","21:55","22:55","23:55"].map(t => ({
+          time: t, dur: 15, tag: "直達希爾頓酒店", est: "約 15 分抵達希爾頓"
+        }))
+      },
+
+      // 4. Hilton Hotel <-> JR Narita Station & AEON Mall (2025/4/1~)
+      hiltonTown: [
+        { hotel: "06:10", jr: "06:35", aeon: null, mode: "standard" },
+        { hotel: "07:10", jr: "07:35", aeon: null, mode: "standard" },
+        { hotel: "08:10", jr: "08:35", aeon: null, mode: "standard" },
+        { hotel: "09:10", jr: "09:35", aeon: null, mode: "standard" },
+        { hotel: "10:10", jr: "10:35", aeon: "10:55", mode: "circle" },
+        { hotel: "10:30", jr: "10:55", aeon: "11:15", mode: "circle" },
+        { hotel: "11:30", jr: "11:55", aeon: null, mode: "standard" },
+        { hotel: "12:00", jr: "12:25", aeon: "12:45", mode: "circle" },
+        { hotel: "13:00", jr: "13:25", aeon: null, mode: "standard" },
+        { hotel: "13:30", jr: "13:55", aeon: null, mode: "standard" },
+        { hotel: "14:00", jr: "14:25", aeon: "14:45", mode: "circle" },
+        { hotel: "15:00", jr: "15:25", aeon: null, mode: "standard" },
+        { hotel: "16:00", jr: "16:25", aeon: null, mode: "standard" },
+        { hotel: "17:00", jr: "17:20", aeon: "17:40", mode: "direct" },
+        { hotel: "17:10", jr: "17:35", aeon: "17:55", mode: "circle" },
+        { hotel: "18:15", jr: "18:40", aeon: null, mode: "standard" },
+        { hotel: "19:00", jr: "19:25", aeon: "19:45", mode: "circle" },
+        { hotel: "19:45", jr: "20:05", aeon: "20:25", mode: "direct" },
+        { hotel: "20:15", jr: "20:40", aeon: "21:00", mode: "circle" },
+        { hotel: "21:00", jr: "21:25", aeon: "21:45", mode: "circle" },
+        { hotel: "21:30", jr: "21:55", aeon: "22:15", mode: "circle" },
+        { hotel: "22:20", jr: "22:45", aeon: null, mode: "standard" },
+        { hotel: "22:55", jr: "23:25", aeon: null, mode: "standard" }
+      ],
+
+      // 5. JR Sobu Line Rapid (Weekday Evening Downbound: Tokyo -> Narita / Airport)
+      sobuEvening: [
+        {
+          dep: "18:08", destLabel: "往成田機場・鹿島神宮", toAirport: true,
+          arrJR: "19:24", arrT2: "19:37", arrT1: "19:40",
+          badge: null,
+          tip: null
+        },
+        {
+          dep: "18:41", destLabel: "往成田機場・成田", toAirport: true,
+          arrJR: "19:57", arrT2: "20:10", arrT1: "20:13",
+          badge: null,
+          tip: null
+        },
+        {
+          dep: "19:09", destLabel: "往成田機場", toAirport: true,
+          arrJR: "20:24", arrT2: "20:37", arrT1: "20:40",
+          badge: null,
+          tip: null
+        },
+        {
+          dep: "19:26", destLabel: "僅往 JR 成田站", toAirport: false,
+          arrJR: "20:41", arrT2: null, arrT1: null,
+          badge: "不到機場",
+          tip: "本班次僅開至 JR 成田站，無法續坐至機場航廈。"
+        },
+        {
+          dep: "20:13", destLabel: "往成田機場", toAirport: true,
+          arrJR: "21:30", arrT2: "21:40", arrT1: "21:43",
+          badge: "早鳥穩妥班",
+          tip: "準點於 JR 成田站下接 MYSTAYS 21:45 直達；若誤點可續坐至 T2 接希爾頓 21:55 或 MYSTAYS 22:10。"
+        },
+        {
+          dep: "21:24", destLabel: "往成田機場", toAirport: true,
+          arrJR: "22:34", arrT2: "22:47", arrT1: "22:50",
+          badge: "黃金最保險班",
+          tip: "準點於 JR 成田站下接 MYSTAYS 22:45 直達最省時；若列車誤點直接留在車上到 T2 接希爾頓 22:55 或 MYSTAYS 23:10！"
+        },
+        {
+          dep: "21:36", destLabel: "僅往 JR 成田站", toAirport: false,
+          arrJR: "22:52", arrT2: null, arrT1: null,
+          badge: "不到機場・轉乘需等較久",
+          tip: "22:52 抵 JR 成田剛好錯過 22:45 接駁車，需等近半小時；建議改搭 21:24 或乾脆吃到 22:07。"
+        },
+        {
+          dep: "22:07", destLabel: "往成田機場（末班直達）", toAirport: true,
+          arrJR: "23:21", arrT2: "23:34", arrT1: "23:37",
+          badge: "末班直達機場",
+          tip: "JR 成田站 23:25 轉乘僅 4 分鐘太趕；推薦續坐至 T2 接希爾頓 23:55 末班免費車（下車步行 3 分回 MYSTAYS）。"
+        }
+      ]
+    };
+
+    /*************************************************************************
+     * 2. STATE & PRESETS
+     *************************************************************************/
+    const state = {
+      mainTab: "shuttle", // 'shuttle' | 'sobu'
+      timeMode: "now",    // 'now' | 'custom'
+      customTime: "20:00",
+      showAll: false,
+
+      // Shuttle tab state
+      origin: "mystays",
+      dest: "airport",
+      terminal: "T2",
+      includeNeighbor: true,
+
+      // Sobu tab state
+      sobuDir: "return",      // 'return' | 'outbound'
+      sobuHotel: "mystays",   // 'mystays' | 'hilton'
+      sobuIncludeNeighbor: true
+    };
+
+    const PRESETS = [
+      { label: "飯店 → 機場 T2", origin: "mystays", dest: "airport", terminal: "T2" },
+      { label: "機場 T2 → 飯店", origin: "airport", dest: "mystays", terminal: "T2" },
+      { label: "飯店 → JR 成田", origin: "mystays", dest: "jr" },
+      { label: "JR 成田 → 飯店", origin: "jr", dest: "mystays" },
+      { label: "飯店 → AEON", origin: "mystays", dest: "aeon" },
+      { label: "東京夜歸 → 飯店", action: "tokyoReturn" }
+    ];
+
+    const LOC_NAMES = {
+      mystays: "MYSTAYS 酒店",
+      hilton: "希爾頓酒店",
+      airport: "成田機場",
+      jr: "JR 成田站",
+      aeon: "AEON Mall",
+      tokyo: "東京車站"
+    };
+
+    /*************************************************************************
+     * 3. TIME HELPERS (JST / UTC+9)
+     *************************************************************************/
+    function getJSTNow() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      return new Date(utcMs + 9 * 3600000);
+    }
+
+    function toMin(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function minToHHMM(totalMins) {
+      const wrapped = ((totalMins % 1440) + 1440) % 1440;
+      const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+      const m = String(wrapped % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function getReferenceMinutes() {
+      if (state.timeMode === "custom") {
+        return toMin(state.customTime || "00:00");
+      }
+      const jst = getJSTNow();
+      return jst.getHours() * 60 + jst.getMinutes();
+    }
+
+    function formatCountdown(diffMins) {
+      if (diffMins <= 0) return "即將發車";
+      if (diffMins < 60) return `${diffMins} 分後`;
+      const h = Math.floor(diffMins / 60);
+      const m = diffMins % 60;
+      return m === 0 ? `${h} 小時後` : `${h}時${m}分後`;
+    }
+
+    /*************************************************************************
+     * 4. SMART TRANSFER CALCULATOR (JR SOBU -> HOTEL SHUTTLE)
+     *************************************************************************/
+    function findBestShuttleFromJR(arrJRTime, targetHotel, includeNeighbor) {
+      const arrMins = toMin(arrJRTime);
+      const candidates = [];
+      const operators = includeNeighbor ? ["mystays", "hilton"] : [targetHotel];
+
+      operators.forEach(op => {
+        const list = op === "mystays" ? DB.mystaysTown : DB.hiltonTown;
+        list.forEach(row => {
+          const depMins = toMin(row.jr);
+          const wait = depMins - arrMins;
+          if (wait >= 3) {
+            const isNeighbor = op !== targetHotel;
+            const walkExtra = isNeighbor ? 3 : 0;
+            // Ride duration to hotel
+            let rideDur = 15;
+            if (op === "mystays") {
+              rideDur = row.aeon ? 20 : 15;
+            } else {
+              rideDur = row.aeon ? (row.mode === "direct" ? 25 : 30) : 20;
+            }
+            const hotelArrMins = depMins + rideDur + walkExtra;
+            candidates.push({
+              operator: op,
+              opLabel: op === "mystays" ? "MYSTAYS" : "Hilton",
+              dep: row.jr,
+              wait,
+              tight: wait < 6, // 3~5 mins warning
+              viaAeon: Boolean(row.aeon),
+              isNeighbor,
+              hotelArrMins,
+              hotelArr: minToHHMM(hotelArrMins)
+            });
+          }
+        });
+      });
+
+      candidates.sort((a, b) => {
+        // Prefer safe (>=6 min) over tight (3~5 min) if both exist, otherwise earliest arrival
+        if (a.tight !== b.tight) return a.tight ? 1 : -1;
+        return a.hotelArrMins - b.hotelArrMins;
+      });
+
+      // Also check if there is a tight bus earlier than the first safe bus
+      const tightEarlier = candidates.find(c => c.tight);
+      const firstSafe = candidates.find(c => !c.tight);
+
+      return firstSafe || tightEarlier || null;
+    }
+
+    function findBestShuttleFromT2(arrT2Time, targetHotel, includeNeighbor) {
+      if (!arrT2Time) return null;
+      const arrMins = toMin(arrT2Time);
+      const candidates = [];
+      const operators = includeNeighbor ? ["mystays", "hilton"] : [targetHotel];
+
+      operators.forEach(op => {
+        const list = op === "mystays" ? DB.mystaysAirport.fromT2 : DB.hiltonAirport.fromT2;
+        list.forEach(row => {
+          const depMins = toMin(row.time);
+          const wait = depMins - arrMins;
+          if (wait >= 6) {
+            const isNeighbor = op !== targetHotel;
+            const walkExtra = isNeighbor ? 3 : 0;
+            const rideDur = row.dur || 15;
+            const hotelArrMins = depMins + rideDur + walkExtra;
+            candidates.push({
+              operator: op,
+              opLabel: op === "mystays" ? "MYSTAYS" : "Hilton",
+              dep: row.time,
+              wait,
+              tight: false,
+              isNeighbor,
+              hotelArrMins,
+              hotelArr: minToHHMM(hotelArrMins)
+            });
+          }
+        });
+      });
+
+      candidates.sort((a, b) => a.hotelArrMins - b.hotelArrMins);
+      return candidates[0] || null;
+    }
+
+    function buildSobuCardHTML(train, targetHotel, includeNeighbor, nowMins, isNext) {
+      const planA = findBestShuttleFromJR(train.arrJR, targetHotel, includeNeighbor);
+      const planB = train.toAirport ? findBestShuttleFromT2(train.arrT2, targetHotel, includeNeighbor) : null;
+
+      // Determine recommended plan
+      let bestPlan = null;
+      if (planA && !planA.tight && planB) {
+        bestPlan = planA.hotelArrMins <= planB.hotelArrMins ? "A" : "B";
+      } else if (planB && (!planA || planA.tight)) {
+        bestPlan = "B";
+      } else if (planA) {
+        bestPlan = "A";
+      }
+
+      const diffMins = toMin(train.dep) - nowMins;
+      const targetName = targetHotel === "mystays" ? "MYSTAYS" : "希爾頓";
+
+      const renderPlanBox = (label, station, arrTime, plan, isBest, isAirportPlan) => {
+        if (isAirportPlan && !train.toAirport) {
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-400 flex flex-col justify-center">
+              <div class="font-bold text-slate-500">${label}：${station}</div>
+              <div class="mt-1">本班次不停靠成田機場</div>
+            </div>
+          `;
+        }
+        if (!plan) {
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-500">
+              <div class="font-bold text-slate-700">${label}：${station} <span class="tabular-nums font-normal">(${arrTime}到)</span></div>
+              <div class="mt-1 text-rose-600 font-semibold">此時段已無接駁車</div>
+            </div>
+          `;
+        }
+
+        const isMystays = plan.operator === "mystays";
+        const opClass = isMystays ? "bg-[#0F2942] text-white" : "bg-[#C89B54] text-white";
+        const boxClass = isBest
+          ? "bg-emerald-50/70 border-emerald-400 ring-1 ring-emerald-400/30"
+          : (plan.tight ? "bg-amber-50/70 border-amber-300" : "bg-[#F6F8FA] border-slate-200/80");
+
+        return `
+          <div class="p-2.5 rounded-xl border ${boxClass} space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-extrabold text-[#0F2942]">${label}：${station}</span>
+              ${isBest ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white">★ 最快／最推</span>` : ""}
+              ${plan.tight ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500 text-white">轉乘偏趕</span>` : ""}
+            </div>
+            <div class="text-[11px] text-slate-500 tabular-nums">電車 ${arrTime} 抵達</div>
+            <div class="flex items-center justify-between gap-1 pt-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${opClass}">${plan.opLabel}</span>
+                <span class="text-sm font-extrabold tabular-nums text-[#0F2942]">${plan.dep}</span>
+              </div>
+              <span class="text-[11px] font-bold ${plan.tight ? "text-amber-700" : "text-slate-600"}">等 ${plan.wait} 分</span>
+            </div>
+            <div class="text-[10px] text-slate-600 leading-snug space-y-0.5">
+              ${plan.viaAeon ? `<div class="text-amber-700 font-semibold">• 繞經 AEON Mall</div>` : ""}
+              ${plan.isNeighbor ? `<div class="text-[#A67C37] font-semibold">• 下車步行 3 分回 ${targetName}</div>` : ""}
+              <div class="font-bold text-[#0F2942] tabular-nums">預計 ${plan.hotelArr} 抵飯店</div>
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <article class="bg-white rounded-2xl border ${isNext ? "border-[#0066CC] ring-2 ring-[#0066CC]/15" : "border-slate-200/80"} p-3.5 shadow-xs space-y-2.5 animate-fade-in">
+          <!-- Top Row: Train Departure & Badges -->
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-extrabold tabular-nums text-[#0066CC] tracking-tight">${train.dep}</span>
+                <span class="text-xs font-bold text-[#0F2942]">東京車站發</span>
+              </div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${train.destLabel}</div>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-1">
+              ${isNext && state.timeMode === "now" ? `
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  ${formatCountdown(diffMins)}
+                </span>
+              ` : ""}
+              ${train.badge ? `
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                  train.toAirport ? "bg-[#EBF4FF] text-[#0066CC] border border-[#BFDDFC]" : "bg-slate-100 text-slate-600 border border-slate-200"
+                }">${train.badge}</span>
+              ` : ""}
+            </div>
+          </div>
+
+          <!-- Dual Drop-off Plan Comparison Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${renderPlanBox("方案 A", "JR 成田站", train.arrJR, planA, bestPlan === "A", false)}
+            ${renderPlanBox("方案 B", "機場 T2 (26號)", train.arrT2, planB, bestPlan === "B", true)}
+          </div>
+
+          ${train.tip ? `
+            <div class="text-[11px] bg-[#F6F8FA] border border-slate-200/70 rounded-xl px-3 py-2 text-slate-600 leading-relaxed">
+              <strong class="text-[#0F2942]">轉乘提示：</strong>${train.tip}
+            </div>
+          ` : ""}
+        </article>
+      `;
+    }
+
+    /*************************************************************************
+     * 5. HOTEL SHUTTLE QUERY ENGINE (TAB 1)
+     *************************************************************************/
+    function getTripsForOperator(operator, origin, dest, terminal, isNeighbor) {
+      const trips = [];
+      const opLabel = operator === "mystays" ? "MYSTAYS" : "Hilton";
+      const neighborNote = isNeighbor
+        ? (origin === "mystays" || origin === "hilton"
+            ? `隔壁${operator === "hilton" ? "希爾頓" : "MYSTAYS"}出發・步行 3 分`
+            : `抵達${operator === "hilton" ? "希爾頓" : "MYSTAYS"}・步行 3 分回飯店`)
+        : null;
+
+      if ((origin === "mystays" || origin === "hilton") && dest === "airport") {
+        const list = operator === "mystays" ? DB.mystaysAirport.toAirport : DB.hiltonAirport.toAirport;
+        list.forEach(item => {
+          if (item.stops.includes(terminal)) {
+            trips.push({
+              dep: item.time, operator, opLabel,
+              stop: operator === "mystays" ? "MYSTAYS 飯店正門" : "希爾頓 飯店正門",
+              tag: item.tag, est: item.est, neighborNote
+            });
+          }
+        });
+      } else if (origin === "airport" && (dest === "mystays" || dest === "hilton")) {
+        if (terminal === "T3") return [];
+        const list = operator === "mystays"
+          ? (terminal === "T1" ? DB.mystaysAirport.fromT1 : DB.mystaysAirport.fromT2)
+          : (terminal === "T1" ? DB.hiltonAirport.fromT1 : DB.hiltonAirport.fromT2);
+        const stopName = terminal === "T1" ? "T1 1F 16 號站牌" : "T2 1F 26 號站牌";
+        list.forEach(item => {
+          trips.push({
+            dep: item.time, operator, opLabel,
+            stop: stopName, tag: item.tag, est: item.est, neighborNote
+          });
+        });
+      } else if ((origin === "mystays" || origin === "hilton") && dest === "jr") {
+        if (operator === "mystays") {
+          DB.mystaysTown.forEach(row => {
+            trips.push({
+              dep: row.hotel, arr: row.jr, operator, opLabel,
+              stop: "MYSTAYS 飯店正門",
+              tag: row.aeon ? "* 經 JR 成田站 → AEON Mall" : "直達 JR 成田站（不停 AEON）",
+              est: `約 ${row.jr} 抵 JR 成田站`, neighborNote
+            });
+          });
+        } else {
+          DB.hiltonTown.forEach(row => {
+            const tagMap = {
+              direct: "※ 直達 JR 成田 → AEON（不停 Gateway/Garden）",
+              circle: "○ 經 Gateway・Garden・AEON",
+              standard: "經 Gateway・Garden（不停 AEON）"
+            };
+            trips.push({
+              dep: row.hotel, arr: row.jr, operator, opLabel,
+              stop: "希爾頓 飯店正門",
+              tag: tagMap[row.mode], est: `約 ${row.jr} 抵 JR 成田站`, neighborNote
+            });
+          });
+        }
+      } else if ((origin === "mystays" || origin === "hilton") && dest === "aeon") {
+        if (operator === "mystays") {
+          DB.mystaysTown.filter(r => r.aeon).forEach(row => {
+            trips.push({
+              dep: row.hotel, arr: row.aeon, operator, opLabel,
+              stop: "MYSTAYS 飯店正門",
+              tag: "* 經 JR 成田站 → AEON Mall",
+              est: `經 JR(${row.jr})，約 ${row.aeon} 抵 AEON`, neighborNote
+            });
+          });
+        } else {
+          DB.hiltonTown.filter(r => r.aeon).forEach(row => {
+            const tag = row.mode === "direct"
+              ? "※ 直達 JR 成田 → AEON（不停 Gateway/Garden）"
+              : "○ 經 Gateway・Garden・AEON";
+            trips.push({
+              dep: row.hotel, arr: row.aeon, operator, opLabel,
+              stop: "希爾頓 飯店正門",
+              tag, est: `經 JR(${row.jr})，約 ${row.aeon} 抵 AEON`, neighborNote
+            });
+          });
+        }
+      } else if (origin === "jr" && (dest === "mystays" || dest === "hilton")) {
+        if (operator === "mystays") {
+          DB.mystaysTown.forEach(row => {
+            trips.push({
+              dep: row.jr, operator, opLabel,
+              stop: "JR 東口 4 號站牌",
+              tag: row.aeon ? `* 經 AEON(${row.aeon}) → 飯店` : "直達飯店（不停 AEON）",
+              est: row.aeon ? "約 15~20 分返抵飯店" : "約 15 分直達飯店", neighborNote
+            });
+          });
+        } else {
+          DB.hiltonTown.forEach(row => {
+            const tagMap = {
+              direct: `※ 直達經 AEON(${row.aeon})（不停 Gateway/Garden）`,
+              circle: `○ 經 AEON(${row.aeon})・Garden・Gateway`,
+              standard: "經 Garden・Gateway（不停 AEON）"
+            };
+            trips.push({
+              dep: row.jr, operator, opLabel,
+              stop: "JR 東口 4 號站牌",
+              tag: tagMap[row.mode],
+              est: row.mode === "direct" ? "約 25 分返抵希爾頓" : "約 20~30 分返抵希爾頓", neighborNote
+            });
+          });
+        }
+      } else if (origin === "aeon" && (dest === "mystays" || dest === "hilton")) {
+        if (operator === "mystays") {
+          DB.mystaysTown.filter(r => r.aeon).forEach(row => {
+            trips.push({
+              dep: row.aeon, operator, opLabel,
+              stop: "AEON 專門店 G 入口",
+              tag: "直達 MYSTAYS 飯店", est: "約 5 分直達飯店", neighborNote
+            });
+          });
+        } else {
+          DB.hiltonTown.filter(r => r.aeon).forEach(row => {
+            const tag = row.mode === "direct"
+              ? "※ 直達希爾頓（不停 Gateway/Garden）"
+              : "○ 經 Garden・Gateway → 希爾頓";
+            trips.push({
+              dep: row.aeon, operator, opLabel,
+              stop: "AEON 專門店 G 入口",
+              tag, est: row.mode === "direct" ? "約 5~10 分直達希爾頓" : "約 15 分返抵希爾頓", neighborNote
+            });
+          });
+        }
+      } else if (origin === "jr" && dest === "aeon") {
+        if (operator === "mystays") {
+          DB.mystaysTown.filter(r => r.aeon).forEach(row => {
+            trips.push({
+              dep: row.jr, arr: row.aeon, operator, opLabel,
+              stop: "JR 東口 4 號站牌", tag: "* 續行前往 AEON Mall",
+              est: `約 ${row.aeon} 抵 AEON（約 10 分）`, neighborNote: null
+            });
+          });
+        } else {
+          DB.hiltonTown.filter(r => r.aeon).forEach(row => {
+            const tag = row.mode === "direct"
+              ? "※ 直達 AEON（不停 Gateway/Garden）"
+              : "○ 續行前往 AEON Mall";
+            trips.push({
+              dep: row.jr, arr: row.aeon, operator, opLabel,
+              stop: "JR 東口 4 號站牌", tag,
+              est: `約 ${row.aeon} 抵 AEON（約 20 分）`, neighborNote: null
+            });
+          });
+        }
+      }
+      return trips;
+    }
+
+    function queryShuttleTab() {
+      const { origin, dest, terminal, includeNeighbor } = state;
+
+      if (origin === dest) {
+        return { mode: "notice", notice: { type: "info", title: "出發地與目的地相同", body: "請選擇不同的出發地與目的地，或使用上方常用路線快捷鍵。" } };
+      }
+
+      // Seamless Tokyo Station night integration inside Tab 1
+      if (origin === "tokyo") {
+        if (dest === "aeon") {
+          return { mode: "notice", notice: { type: "warn", title: "請先搭 JR 總武線快速至 JR 成田站", body: "東京車站沒有直達 AEON Mall 的夜間聯運，請先選擇「東京車站 → JR 成田站」或「東京車站 → 飯店」。" } };
+        }
+        return { mode: "tokyoNight", dest };
+      }
+
+      if (dest === "tokyo") {
+        return {
+          mode: "notice",
+          notice: {
+            type: "info",
+            title: "進市區方向（往東京車站）",
+            body: "請切換至上方「JR 總武線快速（夜間）」分頁 →「成田 / 飯店 → 東京（進市區參考）」查看接駁車銜接與即時班表連結。"
+          }
+        };
+      }
+
+      if ((origin === "mystays" && dest === "hilton") || (origin === "hilton" && dest === "mystays")) {
+        return { mode: "notice", notice: { type: "walk", title: "步行 3 分鐘即可抵達", body: "MYSTAYS 酒店與希爾頓酒店相距僅約 220 公尺，步行 3 分鐘即達，無須搭乘接駁車。" } };
+      }
+
+      if ((origin === "airport" && (dest === "jr" || dest === "aeon")) ||
+          ((origin === "jr" || origin === "aeon") && dest === "airport")) {
+        return { mode: "notice", notice: { type: "warn", title: "飯店接駁車無直達此區間", body: "飯店接駁車以飯店為中心發車，沒有往返「成田機場 ↔ JR 成田站 / AEON」的直達班次。建議搭乘 JR 總武線快速或京成本線（約 10 分鐘）。" } };
+      }
+
+      if (origin === "aeon" && dest === "jr") {
+        return { mode: "notice", notice: { type: "warn", title: "單向循環路線（不回頭停 JR 站）", body: "接駁車採單向循環（飯店 → JR 成田站 → AEON → 返回飯店），從 AEON 出發後會直接回飯店，不繞回 JR 成田站。" } };
+      }
+
+      if (origin === "airport" && terminal === "T3" && (dest === "mystays" || dest === "hilton")) {
+        return { mode: "notice", notice: { type: "warn", title: "第 3 航廈 (T3) 無飯店接駁車返程", body: "僅清晨 04:30–05:50 停靠 T3 送機。返程請步行或搭航廈免費接駁巴士至「第 2 航廈 (T2) 1F 26 號站牌」候車。" } };
+      }
+
+      let trips = [];
+      if (origin === "jr" && dest === "aeon") {
+        trips = [
+          ...getTripsForOperator("mystays", origin, dest, terminal, false),
+          ...getTripsForOperator("hilton", origin, dest, terminal, false)
+        ];
+      } else {
+        const primaryHotel = (origin === "mystays" || dest === "mystays") ? "mystays" : "hilton";
+        const neighborHotel = primaryHotel === "mystays" ? "hilton" : "mystays";
+        trips = getTripsForOperator(primaryHotel, origin, dest, terminal, false);
+        if (includeNeighbor) {
+          trips = trips.concat(getTripsForOperator(neighborHotel, origin, dest, terminal, true));
+        }
+      }
+
+      trips.sort((a, b) => toMin(a.dep) - toMin(b.dep));
+      return { mode: "trips", trips };
+    }
+
+    /*************************************************************************
+     * 6. RENDERING
+     *************************************************************************/
+    const els = {
+      jstClock: document.getElementById("jstClock"),
+      showAllToggle: document.getElementById("showAllToggle"),
+      customTimePanel: document.getElementById("customTimePanel"),
+      customTimeInput: document.getElementById("customTimeInput"),
+      tabShuttle: document.getElementById("tabShuttle"),
+      tabSobu: document.getElementById("tabSobu"),
+      presetChips: document.getElementById("presetChips"),
+      originSelect: document.getElementById("originSelect"),
+      destSelect: document.getElementById("destSelect"),
+      swapBtn: document.getElementById("swapBtn"),
+      terminalRow: document.getElementById("terminalRow"),
+      neighborRow: document.getElementById("neighborRow"),
+      neighborToggle: document.getElementById("neighborToggle"),
+      shuttleResultsTitle: document.getElementById("shuttleResultsTitle"),
+      shuttleResultsCount: document.getElementById("shuttleResultsCount"),
+      shuttleResultsContainer: document.getElementById("shuttleResultsContainer"),
+      sobuReturnView: document.getElementById("sobuReturnView"),
+      sobuOutboundView: document.getElementById("sobuOutboundView"),
+      sobuNeighborToggle: document.getElementById("sobuNeighborToggle"),
+      sobuResultsCount: document.getElementById("sobuResultsCount"),
+      sobuResultsContainer: document.getElementById("sobuResultsContainer"),
+      infoModal: document.getElementById("infoModal"),
+      openModalBtn: document.getElementById("openModalBtn"),
+      closeModalBtn: document.getElementById("closeModalBtn")
+    };
+
+    function renderGlobalControls() {
+      // Main Tabs
+      document.querySelectorAll(".maintab-btn").forEach(btn => {
+        const active = btn.dataset.maintab === state.mainTab;
+        btn.className = `maintab-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+          active
+            ? "bg-white text-[#0F2942] shadow-sm"
+            : "bg-white/10 text-slate-200 hover:bg-white/15"
+        }`;
+      });
+
+      els.tabShuttle.classList.toggle("hidden", state.mainTab !== "shuttle");
+      els.tabSobu.classList.toggle("hidden", state.mainTab !== "sobu");
+
+      // Time Mode Buttons
+      document.querySelectorAll(".timemode-btn").forEach(btn => {
+        const active = btn.dataset.timemode === state.timeMode;
+        btn.className = `timemode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+          active ? "bg-white text-[#0F2942] shadow-xs" : "text-slate-500 hover:text-slate-800"
+        }`;
+      });
+      els.customTimePanel.classList.toggle("hidden", state.timeMode !== "custom");
+      els.showAllToggle.checked = state.showAll;
+    }
+
+    function renderShuttleTab() {
+      // Presets
+      els.presetChips.innerHTML = PRESETS.map((p, idx) => {
+        const isActive = !p.action && state.origin === p.origin && state.dest === p.dest && (!p.terminal || state.terminal === p.terminal);
+        const isTokyoPreset = p.action === "tokyoReturn";
+        return `
+          <button type="button" data-preset="${idx}"
+            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition border ${
+              isTokyoPreset
+                ? "bg-[#EBF4FF] text-[#0066CC] border-[#BFDDFC] hover:bg-blue-100"
+                : isActive
+                  ? "bg-[#0F2942] text-white border-[#0F2942]"
+                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }">
+            ${p.label}
+          </button>
+        `;
+      }).join("");
+
+      els.originSelect.value = state.origin;
+      els.destSelect.value = state.dest;
+
+      const involvesAirport = state.origin === "airport" || state.dest === "airport";
+      els.terminalRow.classList.toggle("hidden", !involvesAirport);
+      document.querySelectorAll(".terminal-btn").forEach(btn => {
+        const active = btn.dataset.terminal === state.terminal;
+        btn.className = `terminal-btn px-3 py-1 rounded-lg text-xs font-bold transition ${
+          active ? "bg-white text-[#0066CC] shadow-xs" : "text-slate-500 hover:text-slate-800"
+        }`;
+      });
+
+      const hasMystays = state.origin === "mystays" || state.dest === "mystays";
+      const hasHilton = state.origin === "hilton" || state.dest === "hilton";
+      const showNeighbor = (hasMystays || hasHilton) && !(hasMystays && hasHilton);
+      els.neighborRow.classList.toggle("hidden", !showNeighbor);
+      els.neighborToggle.checked = state.includeNeighbor;
+
+      const oName = state.origin === "airport" ? `成田機場 ${state.terminal}` : LOC_NAMES[state.origin];
+      const dName = state.dest === "airport" ? `成田機場 ${state.terminal}` : LOC_NAMES[state.dest];
+      els.shuttleResultsTitle.textContent = `${oName} → ${dName}`;
+
+      const result = queryShuttleTab();
+      const refMins = getReferenceMinutes();
+      const jstNow = getJSTNow();
+      const nowMins = jstNow.getHours() * 60 + jstNow.getMinutes();
+
+      // Notice mode
+      if (result.mode === "notice") {
+        els.shuttleResultsCount.textContent = "";
+        const styleMap = {
+          walk: "bg-emerald-50 border-emerald-200 text-emerald-900",
+          warn: "bg-amber-50 border-amber-200 text-amber-900",
+          info: "bg-[#EBF4FF] border-[#BFDDFC] text-[#0F2942]"
+        };
+        els.shuttleResultsContainer.innerHTML = `
+          <div class="rounded-2xl border p-4 ${styleMap[result.notice.type]} animate-fade-in">
+            <h3 class="font-extrabold text-sm mb-1">${result.notice.title}</h3>
+            <p class="text-xs leading-relaxed opacity-90">${result.notice.body}</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Seamless Tokyo Night mode inside Tab 1
+      if (result.mode === "tokyoNight") {
+        const targetHotel = state.dest === "hilton" ? "hilton" : "mystays";
+        let trains = DB.sobuEvening;
+        if (state.dest === "airport") {
+          trains = trains.filter(t => t.toAirport);
+        }
+        const filtered = state.showAll ? trains : trains.filter(t => toMin(t.dep) >= refMins);
+        els.shuttleResultsCount.textContent = `共 ${filtered.length} 班夜間快車`;
+
+        if (filtered.length === 0) {
+          els.shuttleResultsContainer.innerHTML = renderEmptyState(trains.length);
+          bindShowAllFallback();
+          return;
+        }
+        els.shuttleResultsContainer.innerHTML = filtered
+          .map((t, i) => buildSobuCardHTML(t, targetHotel, state.includeNeighbor, nowMins, i === 0))
+          .join("");
+        return;
+      }
+
+      // Normal Shuttle Trips
+      const allTrips = result.trips;
+      const filtered = state.showAll ? allTrips : allTrips.filter(t => toMin(t.dep) >= refMins);
+      els.shuttleResultsCount.textContent = `共 ${filtered.length} 班車`;
+
+      if (filtered.length === 0) {
+        els.shuttleResultsContainer.innerHTML = renderEmptyState(allTrips.length);
+        bindShowAllFallback();
+        return;
+      }
+
+      els.shuttleResultsContainer.innerHTML = filtered.map((trip, idx) => {
+        const isNext = !state.showAll && state.timeMode === "now" && idx === 0;
+        const diffMins = toMin(trip.dep) - nowMins;
+        const isMystays = trip.operator === "mystays";
+        const opBadgeClass = isMystays ? "bg-[#0F2942] text-white" : "bg-[#C89B54] text-white";
+        const borderClass = isNext
+          ? (isMystays ? "border-[#0F2942] ring-2 ring-[#0F2942]/15" : "border-[#C89B54] ring-2 ring-[#C89B54]/20")
+          : "border-slate-200/80";
+
+        return `
+          <article class="bg-white rounded-2xl border ${borderClass} p-3.5 shadow-xs animate-fade-in">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-extrabold tabular-nums tracking-tight text-[#0F2942]">${trip.dep}</span>
+                ${trip.arr ? `<span class="text-xs font-bold text-slate-400 tabular-nums">→ ${trip.arr}</span>` : ""}
+              </div>
+              <div class="flex flex-wrap items-center justify-end gap-1.5">
+                ${isNext ? `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    ${formatCountdown(diffMins)}
+                  </span>
+                ` : ""}
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold tracking-wide ${opBadgeClass}">${trip.opLabel}</span>
+              </div>
+            </div>
+
+            <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded-md bg-[#F6F8FA] border border-slate-200/70 text-[#0F2942] font-bold">${trip.stop}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/60 text-slate-600 font-medium">${trip.tag}</span>
+            </div>
+
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-500">${trip.est}</span>
+              ${trip.neighborNote ? `
+                <span class="px-2 py-0.5 rounded-md bg-[#FBF6EC] text-[#A67C37] border border-[#EAD7B0] font-bold">${trip.neighborNote}</span>
+              ` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSobuTab() {
+      document.querySelectorAll(".sobudir-btn").forEach(btn => {
+        const active = btn.dataset.sobudir === state.sobuDir;
+        btn.className = `sobudir-btn flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-center ${
+          active ? "bg-[#0066CC] text-white shadow-xs" : "text-slate-600 hover:bg-slate-50"
+        }`;
+      });
+
+      els.sobuReturnView.classList.toggle("hidden", state.sobuDir !== "return");
+      els.sobuOutboundView.classList.toggle("hidden", state.sobuDir !== "outbound");
+
+      if (state.sobuDir !== "return") return;
+
+      document.querySelectorAll(".sobuhotel-btn").forEach(btn => {
+        const active = btn.dataset.sobuhotel === state.sobuHotel;
+        btn.className = `sobuhotel-btn px-3 py-1 rounded-lg text-xs font-bold transition ${
+          active ? "bg-white text-[#0F2942] shadow-xs" : "text-slate-500 hover:text-slate-800"
+        }`;
+      });
+      els.sobuNeighborToggle.checked = state.sobuIncludeNeighbor;
+
+      const refMins = getReferenceMinutes();
+      const jstNow = getJSTNow();
+      const nowMins = jstNow.getHours() * 60 + jstNow.getMinutes();
+
+      const filtered = state.showAll
+        ? DB.sobuEvening
+        : DB.sobuEvening.filter(t => toMin(t.dep) >= refMins);
+
+      els.sobuResultsCount.textContent = `共 ${filtered.length} 班`;
+
+      if (filtered.length === 0) {
+        els.sobuResultsContainer.innerHTML = renderEmptyState(DB.sobuEvening.length);
+        bindShowAllFallback();
+        return;
+      }
+
+      els.sobuResultsContainer.innerHTML = filtered
+        .map((t, i) => buildSobuCardHTML(t, state.sobuHotel, state.sobuIncludeNeighbor, nowMins, !state.showAll && i === 0))
+        .join("");
+    }
+
+    function renderEmptyState(totalCount) {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-2.5 animate-fade-in">
+          <div class="font-extrabold text-sm text-[#0F2942]">此時段已無班次</div>
+          <p class="text-xs text-slate-500">篩選時間之後已無符合條件的班次，可開啟「顯示全部班次」查看完整時刻。</p>
+          <button type="button" class="show-all-fallback-btn inline-flex items-center px-4 py-2 rounded-xl bg-[#0F2942] text-white text-xs font-bold hover:bg-[#1B3B5A] transition">
+            顯示全部班次（共 ${totalCount} 班）
+          </button>
+        </div>
+      `;
+    }
+
+    function bindShowAllFallback() {
+      document.querySelectorAll(".show-all-fallback-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.showAll = true;
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderGlobalControls();
+      if (state.mainTab === "shuttle") {
+        renderShuttleTab();
+      } else {
+        renderSobuTab();
+      }
+    }
+
+    /*************************************************************************
+     * 7. EVENT LISTENERS & LIVE JST CLOCK
+     *************************************************************************/
+    document.querySelectorAll(".maintab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mainTab = btn.dataset.maintab;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".timemode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.timeMode = btn.dataset.timemode;
+        state.showAll = false;
+        renderAll();
+      });
+    });
+
+    els.showAllToggle.addEventListener("change", e => {
+      state.showAll = e.target.checked;
+      renderAll();
+    });
+
+    els.customTimeInput.addEventListener("input", e => {
+      state.customTime = e.target.value;
+      state.showAll = false;
+      renderAll();
+    });
+
+    document.querySelectorAll(".qtime-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.timeMode = "custom";
+        state.customTime = btn.dataset.qtime;
+        state.showAll = false;
+        els.customTimeInput.value = state.customTime;
+        renderAll();
+      });
+    });
+
+    els.originSelect.addEventListener("change", e => {
+      state.origin = e.target.value;
+      renderAll();
+    });
+
+    els.destSelect.addEventListener("change", e => {
+      state.dest = e.target.value;
+      renderAll();
+    });
+
+    els.swapBtn.addEventListener("click", () => {
+      const tmp = state.origin;
+      state.origin = state.dest;
+      state.dest = tmp;
+      renderAll();
+    });
+
+    document.querySelectorAll(".terminal-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.terminal = btn.dataset.terminal;
+        renderAll();
+      });
+    });
+
+    els.neighborToggle.addEventListener("change", e => {
+      state.includeNeighbor = e.target.checked;
+      renderShuttleTab();
+    });
+
+    els.presetChips.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-preset]");
+      if (!btn) return;
+      const p = PRESETS[Number(btn.dataset.preset)];
+      if (p.action === "tokyoReturn") {
+        state.mainTab = "sobu";
+        state.sobuDir = "return";
+        renderAll();
+        return;
+      }
+      state.origin = p.origin;
+      state.dest = p.dest;
+      if (p.terminal) state.terminal = p.terminal;
+      renderAll();
+    });
+
+    document.querySelectorAll(".sobudir-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.sobuDir = btn.dataset.sobudir;
+        renderSobuTab();
+      });
+    });
+
+    document.querySelectorAll(".sobuhotel-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.sobuHotel = btn.dataset.sobuhotel;
+        renderSobuTab();
+      });
+    });
+
+    els.sobuNeighborToggle.addEventListener("change", e => {
+      state.sobuIncludeNeighbor = e.target.checked;
+      renderSobuTab();
+    });
+
+    // Modal
+    els.openModalBtn.addEventListener("click", () => {
+      els.infoModal.classList.remove("hidden");
+      els.infoModal.classList.add("flex");
+    });
+    const closeModal = () => {
+      els.infoModal.classList.add("hidden");
+      els.infoModal.classList.remove("flex");
+    };
+    els.closeModalBtn.addEventListener("click", closeModal);
+    els.infoModal.addEventListener("click", e => {
+      if (e.target === els.infoModal) closeModal();
+    });
+
+    // Live JST Clock
+    let lastMinute = -1;
+    function tickClock() {
+      const jst = getJSTNow();
+      const h = String(jst.getHours()).padStart(2, "0");
+      const m = String(jst.getMinutes()).padStart(2, "0");
+      const s = String(jst.getSeconds()).padStart(2, "0");
+      els.jstClock.textContent = `${h}:${m}:${s}`;
+      if (jst.getMinutes() !== lastMinute) {
+        lastMinute = jst.getMinutes();
+        if (state.timeMode === "now") renderAll();
+      }
+    }
+
+    tickClock();
+    setInterval(tickClock, 1000);
+    renderAll();
+  </script>
+</body>
+</html>
